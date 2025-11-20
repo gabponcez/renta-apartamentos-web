@@ -1,0 +1,179 @@
+<h2 style="text-align: center; color: #2c3e50;">Gestión Administrador</h2>
+
+<!-- Menú -->
+<div style="margin-bottom: 20px; text-align: center;">
+  <button (click)="mostrarMenu = !mostrarMenu" style="padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 5px;">Menú ▼</button>
+  <div *ngIf="mostrarMenu" style="margin-top: 10px; border: 1px solid #ccc; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+    <button *ngFor="let opcion of ['ver','agregar','editar','eliminar','verUsuarios','agregarUsuario','editarUsuario','eliminarUsuario','subirImagen']"
+            (click)="seleccionarOpcion(opcion)"
+            style="margin: 5px; padding: 8px 15px; background-color: #2ecc71; color: white; border: none; border-radius: 5px;">
+      {{ opcion }}
+    </button>
+  </div>
+</div>
+
+<!-- Ver Inmuebles -->
+<div *ngIf="opcionSeleccionada === 'ver'">
+  <h3 style="color: #34495e;">Listado de Inmuebles</h3>
+
+  <!-- Filtro por categoría -->
+  <div style="margin-bottom: 12px;">
+    <label for="filtroCategoria"><strong>Filtrar por categoría:</strong></label>
+    <select [(ngModel)]="categoriaSeleccionada" (change)="filtrarInmuebles()" name="filtroCategoria" style="margin-left: 8px;">
+      <option [ngValue]="null">Todas</option>
+      <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">{{ c.nombre }}</option>
+    </select>
+  </div>
+
+  <!-- Tarjetas de inmuebles filtrados -->
+  <div *ngFor="let i of inmueblesFiltrados" style="display: flex; border: 1px solid #ddd; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);">
+    <div style="width: 150px; margin-right: 20px;">
+      <img *ngIf="i.imagenes?.length"
+           [src]="'http://localhost:8080/imagen/ver/' + i.imagenes[0]?.idImagen"
+           alt="Imagen del inmueble"
+           style="width: 100%; height: auto; border-radius: 5px; border: 1px solid #aaa;" />
+    </div>
+    <div>
+      <p><strong>Nombre:</strong> {{ i.nombre }}</p>
+      <p><strong>Descripción:</strong> {{ i.descripcion }}</p>
+      <p><strong>Precio por Día:</strong> Q{{ i.precioDia }}</p>
+      <p><strong>Precio por Mes:</strong> Q{{ i.precioMes }}</p>
+      <p><strong>Estado:</strong> {{ i.idEstado }}</p>
+      <p><strong>Categoría:</strong> {{ i.categoria?.nombre }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Agregar Inmueble -->
+<div *ngIf="opcionSeleccionada === 'agregar'">
+  <h3 style="color: #34495e;">Agregar Inmueble</h3>
+  <form (ngSubmit)="agregarInmueble()" style="display: flex; flex-direction: column; gap: 10px; max-width: 420px;">
+    <input [(ngModel)]="nuevoInmueble.nombre" name="nombre" placeholder="Nombre" required />
+    <input [(ngModel)]="nuevoInmueble.descripcion" name="descripcion" placeholder="Descripción" required />
+    <input [(ngModel)]="nuevoInmueble.precioDia" name="precioDia" type="number" placeholder="Precio por Día" required />
+    <input [(ngModel)]="nuevoInmueble.precioMes" name="precioMes" type="number" placeholder="Precio por Mes" required />
+    <input [(ngModel)]="nuevoInmueble.idEstado" name="idEstado" type="number" placeholder="ID Estado" required />
+
+    <label for="categoria"><strong>Categoría:</strong></label>
+    <select [(ngModel)]="nuevoInmueble.categoria.idCategoria" name="categoria" required>
+      <option *ngFor="let c of categorias" [value]="c.idCategoria">{{ c.nombre }}</option>
+    </select>
+
+    <button type="submit" style="background-color: #27ae60; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar</button>
+  </form>
+</div>
+
+<!-- Editar Inmueble -->
+<div *ngIf="opcionSeleccionada === 'editar'">
+  <h3 style="color: #34495e;">Editar Inmueble</h3>
+  <div *ngFor="let i of inmuebles" style="margin-bottom: 10px;">
+    <button (click)="seleccionarParaEditar(i)" style="background-color: #f39c12; color: white; padding: 8px; border: none; border-radius: 5px;">Editar {{ i.nombre }}</button>
+  </div>
+
+  <div *ngIf="inmuebleEditando" style="margin-top: 15px;">
+    <h4>Editando: {{ inmuebleEditando.nombre }}</h4>
+    <form (ngSubmit)="guardarEdicion()" style="display: flex; flex-direction: column; gap: 10px; max-width: 420px;">
+      <input [(ngModel)]="inmuebleEditando.nombre" name="editNombre" placeholder="Nombre" />
+      <input [(ngModel)]="inmuebleEditando.descripcion" name="editDescripcion" placeholder="Descripción" />
+      <input [(ngModel)]="inmuebleEditando.precioDia" name="editPrecioDia" type="number" placeholder="Precio por Día" />
+      <input [(ngModel)]="inmuebleEditando.precioMes" name="editPrecioMes" type="number" placeholder="Precio por Mes" />
+      <input [(ngModel)]="inmuebleEditando.idEstado" name="editIdEstado" type="number" placeholder="ID Estado" />
+
+      <label for="categoriaEdit"><strong>Categoría:</strong></label>
+      <select [(ngModel)]="inmuebleEditando.categoria.idCategoria" name="categoriaEdit" required>
+        <option *ngFor="let c of categorias" [value]="c.idCategoria">{{ c.nombre }}</option>
+      </select>
+
+      <button type="submit" style="background-color: #2980b9; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar cambios</button>
+    </form>
+  </div>
+</div>
+
+<!-- Eliminar Inmueble -->
+<div *ngIf="opcionSeleccionada === 'eliminar'">
+  <h3 style="color: #34495e;">Eliminar Inmueble</h3>
+  <div *ngFor="let i of inmuebles" style="margin-bottom: 10px;">
+    <p>{{ i.nombre }} — Q{{ i.precioMes }}</p>
+    <button (click)="eliminarInmueble(i.idInmueble)" style="background-color: #e74c3c; color: white; padding: 8px; border: none; border-radius: 5px;">Eliminar</button>
+  </div>
+</div>
+
+<!-- Subir Imagen -->
+<div *ngIf="opcionSeleccionada === 'subirImagen'">
+  <h3 style="color: #34495e;">Subir Imagen a Inmueble</h3>
+  <label><strong>Selecciona Inmueble:</strong></label>
+  <select [(ngModel)]="idInmuebleParaImagen" name="idInmuebleParaImagen">
+    <option *ngFor="let i of inmuebles" [value]="i.idInmueble">{{ i.nombre }}</option>
+  </select>
+
+  <label style="margin-left: 10px;"><strong>Selecciona Imagen:</strong></label>
+  <input type="file" (change)="onArchivoSeleccionado($event)" />
+
+  <button (click)="subirImagen()" style="margin-top: 10px; background-color: #8e44ad; color: white; padding: 10px; border: none; border-radius: 5px;">Subir Imagen</button>
+
+  <div *ngIf="urlImagenSubida" style="margin-top: 15px;">
+    <h4>Vista previa:</h4>
+    <img [src]="urlImagenSubida" alt="Imagen subida" style="max-width: 300px; border: 1px solid #ccc; border-radius: 5px;" />
+  </div>
+</div>
+
+<!-- Ver Usuarios -->
+<div *ngIf="opcionSeleccionada === 'verUsuarios'">
+  <h3 style="color: #34495e;">Listado de Usuarios</h3>
+  <div *ngFor="let u of usuarios" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);">
+    <p><strong>Nombre:</strong> {{ u?.nombre }}</p>
+    <p><strong>Correo:</strong> {{ u?.correo }}</p>
+    <p><strong>Teléfono:</strong> {{ u?.telefono }}</p>
+    <p><strong>Estado:</strong> {{ u?.estado }}</p>
+    <p><strong>ID Rol:</strong> {{ u?.rol?.idRol }}</p>
+  </div>
+</div>
+
+<!-- Agregar Usuario -->
+<div *ngIf="opcionSeleccionada === 'agregarUsuario'">
+  <h3 style="color: #34495e;">Agregar Usuario</h3>
+  <form (ngSubmit)="agregarUsuario()" style="display: flex; flex-direction: column; gap: 10px; max-width: 420px;">
+    <input [(ngModel)]="nuevoUsuario.nombre" name="nombreUsuario" placeholder="Nombre" required />
+    <input [(ngModel)]="nuevoUsuario.correo" name="correoUsuario" placeholder="Correo" required />
+    <input [(ngModel)]="nuevoUsuario.contrasena" name="contrasenaUsuario" placeholder="Contraseña" required />
+    <input [(ngModel)]="nuevoUsuario.telefono" name="telefonoUsuario" placeholder="Teléfono" required />
+    <input [(ngModel)]="nuevoUsuario.estado" name="estadoUsuario" type="number" placeholder="Estado" required />
+    <input [(ngModel)]="nuevoUsuario.rol.idRol" name="idRolUsuario" type="number" placeholder="ID Rol" required />
+    <button type="submit" style="background-color: #27ae60; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar</button>
+  </form>
+</div>
+
+<!-- Editar Usuario -->
+<div *ngIf="opcionSeleccionada === 'editarUsuario'">
+  <h3 style="color: #34495e;">Editar Usuario</h3>
+  <div *ngFor="let u of usuarios" style="margin-bottom: 10px;">
+    <button (click)="seleccionarUsuarioParaEditar(u)" style="background-color: #f39c12; color: white; padding: 8px; border: none; border-radius: 5px;">Editar {{ u?.nombre }}</button>
+  </div>
+
+  <div *ngIf="usuarioEditando" style="margin-top: 15px;">
+    <h4>Editando: {{ usuarioEditando?.nombre }}</h4>
+    <form (ngSubmit)="guardarUsuarioEditado()" style="display: flex; flex-direction: column; gap: 10px; max-width: 420px;">
+      <input [(ngModel)]="usuarioEditando.nombre" name="editNombreUsuario" placeholder="Nombre" />
+      <input [(ngModel)]="usuarioEditando.correo" name="editCorreoUsuario" placeholder="Correo" />
+      <input [(ngModel)]="usuarioEditando.contrasena" name="editContrasenaUsuario" placeholder="Contraseña" />
+      <input [(ngModel)]="usuarioEditando.telefono" name="editTelefonoUsuario" placeholder="Teléfono" />
+      <input [(ngModel)]="usuarioEditando.estado" name="editEstadoUsuario" type="number" placeholder="Estado" />
+      <input [(ngModel)]="usuarioEditando.rol.idRol" name="editIdRolUsuario" type="number" placeholder="ID Rol" />
+      <button type="submit" style="background-color: #2980b9; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar cambios</button>
+    </form>
+  </div>
+</div>
+
+<!-- Eliminar Usuario -->
+<div *ngIf="opcionSeleccionada === 'eliminarUsuario'">
+  <h3 style="color: #34495e;">Eliminar Usuario</h3>
+  <div *ngFor="let u of usuarios" style="margin-bottom: 10px;">
+    <p>{{ u?.nombre }} — {{ u?.correo }}</p>
+    <button (click)="eliminarUsuario(u.idUsuario)" style="background-color: #e74c3c; color: white; padding: 8px; border: none; border-radius: 5px;">Eliminar</button>
+  </div>
+</div>
+
+<!-- Cerrar sesión -->
+<div style="margin-top: 30px; text-align: center;">
+  <button (click)="logout()" style="background-color: #34495e; color: white; padding: 10px 20px; border: none; border-radius: 5px;">Cerrar sesión</button>
+</div>

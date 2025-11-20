@@ -1,0 +1,60 @@
+<h2 style="text-align: center; color: #2c3e50;">Panel Gerencial</h2>
+
+<!-- Menú -->
+<div style="margin-bottom: 20px; text-align: center;">
+  <button (click)="mostrarMenu = !mostrarMenu" style="padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 5px;">Menú ▼</button>
+  <div *ngIf="mostrarMenu" style="margin-top: 10px; border: 1px solid #ccc; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+    <button (click)="seleccionarOpcion('reservas')" style="margin: 5px; padding: 8px 15px; background-color: #2ecc71; color: white; border: none; border-radius: 5px;">Reservas Registradas</button>
+    <button (click)="seleccionarOpcion('empleados')" style="margin: 5px; padding: 8px 15px; background-color: #2ecc71; color: white; border: none; border-radius: 5px;">Empleados Registrados</button>
+    <button (click)="seleccionarOpcion('reportes')" style="margin: 5px; padding: 8px 15px; background-color: #2ecc71; color: white; border: none; border-radius: 5px;">Ver Reportes</button>
+  </div>
+</div>
+
+<!-- Reservas Registradas -->
+<div *ngIf="opcionSeleccionada === 'reservas'">
+  <h3 style="color: #34495e;">Reservas Registradas</h3>
+  <div *ngIf="reservas.length > 0; else sinReservas">
+    <div *ngFor="let r of reservas" style="border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+      <p><strong>ID:</strong> {{ r.idReserva }}</p>
+      <p><strong>Creación:</strong> {{ r.fechaCreacion }}</p>
+      <p><strong>Inicio:</strong> {{ r.fechaInicio }}</p>
+      <p><strong>Fin:</strong> {{ r.fechaFin }}</p>
+      <p><strong>Estado:</strong> {{ r.estadoReserva }}</p>
+      <p><strong>Usuario:</strong> {{ obtenerNombreUsuario(r.idUsuario) }}</p>
+      <p><strong>Inmueble:</strong> {{ obtenerNombreInmueble(r.idInmueble) }}</p>
+      <p><strong>Total Renta:</strong> Q{{ r.totalRenta }}</p>
+      <p><strong>Observaciones:</strong> {{ r.observaciones }}</p>
+    </div>
+  </div>
+  <ng-template #sinReservas>
+    <p style="color: #7f8c8d;">No hay reservas registradas.</p>
+  </ng-template>
+</div>
+
+<!-- Empleados Registrados -->
+<div *ngIf="opcionSeleccionada === 'empleados'">
+  <h3 style="color: #34495e;">Empleados Registrados</h3>
+  <div *ngIf="empleados.length > 0; else sinEmpleados">
+    <div *ngFor="let e of empleados" style="border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+      <p><strong>Nombre:</strong> {{ e.nombre }}</p>
+      <p><strong>Correo:</strong> {{ e.correo }}</p>
+      <p><strong>Teléfono:</strong> {{ e.telefono }}</p>
+      <p><strong>Estado:</strong> {{ e.estado }}</p>
+    </div>
+  </div>
+  <ng-template #sinEmpleados>
+    <p style="color: #7f8c8d;">No hay empleados registrados.</p>
+  </ng-template>
+</div>
+
+<!-- Reportes Gerenciales -->
+<div *ngIf="opcionSeleccionada === 'reportes'" style="text-align: center; margin-top: 30px;">
+  <h3 style="color: #34495e;">Reportes Gerenciales</h3>
+  <button (click)="descargarReporte('estado')" style="margin: 5px; background-color: #2ecc71; color: white; padding: 10px 15px; border: none; border-radius: 5px;">📥 Reservas por Estado</button>
+  <button (click)="descargarReporte('inmuebles')" style="margin: 5px; background-color: #2ecc71; color: white; padding: 10px 15px; border: none; border-radius: 5px;">📥 Inmuebles más Reservados</button>
+</div>
+
+<!-- Logout -->
+<div style="margin-top: 30px; text-align: center;">
+  <button (click)="logout()" style="background-color: #34495e; color: white; padding: 10px 20px; border: none; border-radius: 5px;">Cerrar sesión</button>
+</div>

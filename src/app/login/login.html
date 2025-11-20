@@ -1,0 +1,16 @@
+<h2 style="text-align: center; color: #2c3e50; margin-bottom: 30px;">Iniciar sesión</h2>
+
+<form (ngSubmit)="login()" style="max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; padding: 20px; border: 1px solid #ccc; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); background-color: #fefefe;">
+  <label style="font-weight: bold; color: #34495e;">Correo:</label>
+  <input type="email" [(ngModel)]="correo" name="correo" required
+         style="padding: 10px; border: 1px solid #bbb; border-radius: 5px;" />
+
+  <label style="font-weight: bold; color: #34495e;">Contraseña:</label>
+  <input type="password" [(ngModel)]="contrasena" name="contrasena" required
+         style="padding: 10px; border: 1px solid #bbb; border-radius: 5px;" />
+
+  <button type="submit"
+          style="background-color: #27ae60; color: white; padding: 12px; border: none; border-radius: 5px; font-size: 16px;">
+    Ingresar
+  </button>
+</form>

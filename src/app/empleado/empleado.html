@@ -1,0 +1,98 @@
+<h2 style="text-align: center; color: #2c3e50;">Gestión de Reservas</h2>
+
+<!-- Menú -->
+<div style="margin-bottom: 20px; text-align: center;">
+  <button (click)="mostrarMenu = !mostrarMenu" style="padding: 10px 20px; background-color: #3498db; color: white; border: none; border-radius: 5px;">Menú ▼</button>
+  <div *ngIf="mostrarMenu" style="margin-top: 10px; border: 1px solid #ccc; padding: 15px; background-color: #f9f9f9; border-radius: 8px;">
+    <button *ngFor="let opcion of ['verReservas','agregarReserva','editarReserva','eliminarReserva','verPagos']"
+            (click)="seleccionarOpcion(opcion)"
+            style="margin: 5px; padding: 8px 15px; background-color: #2ecc71; color: white; border: none; border-radius: 5px;">
+      {{ opcion }}
+    </button>
+  </div>
+</div>
+
+<!-- Ver Reservas -->
+<div *ngIf="opcionSeleccionada === 'verReservas'">
+  <h3 style="color: #34495e;">Listado de Reservas</h3>
+  <div *ngFor="let r of reservas" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <p><strong>ID:</strong> {{ r.idReserva }}</p>
+    <p><strong>Inicio:</strong> {{ r.fechaInicio }}</p>
+    <p><strong>Fin:</strong> {{ r.fechaFin }}</p>
+    <p><strong>Estado:</strong> {{ r.estadoReserva }}</p>
+    <p><strong>Usuario:</strong> {{ obtenerNombreUsuario(r.idUsuario) }}</p>
+    <p><strong>Inmueble:</strong> {{ obtenerNombreInmueble(r.idInmueble) }}</p>
+    <p><strong>Total Renta:</strong> Q{{ r.totalRenta }}</p>
+    <p><strong>Observaciones:</strong> {{ r.observaciones }}</p>
+  </div>
+</div>
+
+<!-- Reservas Pagadas -->
+<div *ngIf="opcionSeleccionada === 'verPagos'">
+  <h3 style="color: #34495e;">Reservas con Pago Registrado</h3>
+  <div *ngFor="let p of reservasPagadas" style="border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <p><strong>ID Pago:</strong> {{ p.idPago }}</p>
+    <p><strong>Reserva:</strong> #{{ p.reserva?.idReserva }} — {{ p.reserva?.estadoReserva }}</p>
+    <p><strong>Cliente:</strong> {{ p.usuario?.nombre }}</p>
+    <p><strong>Inmueble:</strong> {{ obtenerNombreInmueble(p.reserva?.idInmueble) }}</p>
+    <p><strong>Monto:</strong> Q{{ p.monto }}</p>
+    <p><strong>Método:</strong> {{ p.metodoPago }}</p>
+    <p><strong>Tipo de Pago:</strong> {{ p.tipoPago?.nombreTipoPago || 'N/A' }}</p>
+    <p><strong>Estado del Pago:</strong> {{ p.estadoPago }}</p>
+    <p><strong>Fecha de Pago:</strong> {{ p.fechaPago }}</p>
+  </div>
+</div>
+
+<!-- Agregar Reserva -->
+<div *ngIf="opcionSeleccionada === 'agregarReserva'">
+  <h3 style="color: #34495e;">Agregar Reserva</h3>
+  <form (ngSubmit)="agregarReserva()" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+    <input [(ngModel)]="nuevaReserva.fechaInicio" name="inicio" placeholder="Fecha Inicio" required />
+    <input [(ngModel)]="nuevaReserva.fechaFin" name="fin" placeholder="Fecha Fin" required />
+    <input [(ngModel)]="nuevaReserva.estadoReserva" name="estado" placeholder="Estado" />
+    <input [(ngModel)]="nuevaReserva.observaciones" name="obs" placeholder="Observaciones" />
+    <select [(ngModel)]="nuevaReserva.idInmueble" name="inmueble" required>
+      <option value="" disabled selected>Selecciona Inmueble</option>
+      <option *ngFor="let i of inmuebles" [value]="i.idInmueble">{{ i.nombre }}</option>
+    </select>
+    <button type="submit" style="background-color: #27ae60; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar</button>
+  </form>
+</div>
+
+<!-- Editar Reserva -->
+<div *ngIf="opcionSeleccionada === 'editarReserva'">
+  <h3 style="color: #34495e;">Seleccionar Reserva para Editar</h3>
+  <div *ngFor="let r of reservas" style="margin-bottom: 10px;">
+    <p>#{{ r.idReserva }} — {{ r.estadoReserva }}</p>
+    <button (click)="seleccionarReservaParaEditar(r)" style="background-color: #f39c12; color: white; padding: 8px; border: none; border-radius: 5px;">Editar</button>
+  </div>
+
+  <div *ngIf="reservaEditando" style="margin-top: 15px;">
+    <h4>Editando Reserva #{{ reservaEditando.idReserva }}</h4>
+    <form (ngSubmit)="guardarReservaEditada()" style="display: flex; flex-direction: column; gap: 10px; max-width: 400px;">
+      <input [(ngModel)]="reservaEditando.fechaInicio" name="inicioEdit" placeholder="Fecha Inicio" required />
+      <input [(ngModel)]="reservaEditando.fechaFin" name="finEdit" placeholder="Fecha Fin" required />
+      <input [(ngModel)]="reservaEditando.estadoReserva" name="estadoEdit" placeholder="Estado" />
+      <input [(ngModel)]="reservaEditando.observaciones" name="obsEdit" placeholder="Observaciones" />
+      <select [(ngModel)]="reservaEditando.idInmueble" name="inmuebleEdit" required>
+        <option value="" disabled selected>Selecciona Inmueble</option>
+        <option *ngFor="let i of inmuebles" [value]="i.idInmueble">{{ i.nombre }}</option>
+      </select>
+      <button type="submit" style="background-color: #2980b9; color: white; padding: 10px; border: none; border-radius: 5px;">Guardar Cambios</button>
+    </form>
+  </div>
+</div>
+
+<!-- Eliminar Reserva -->
+<div *ngIf="opcionSeleccionada === 'eliminarReserva'">
+  <h3 style="color: #34495e;">Eliminar Reserva</h3>
+  <div *ngFor="let r of reservas" style="margin-bottom: 10px;">
+    <p>#{{ r.idReserva }} — {{ r.estadoReserva }}</p>
+    <button (click)="eliminarReserva(r.idReserva)" style="background-color: #e74c3c; color: white; padding: 8px; border: none; border-radius: 5px;">Eliminar</button>
+  </div>
+</div>
+
+<!-- Logout -->
+<div style="margin-top: 30px; text-align: center;">
+  <button (click)="logout()" style="background-color: #34495e; color: white; padding: 10px 20px; border: none; border-radius: 5px;">Cerrar sesión</button>
+</div>
